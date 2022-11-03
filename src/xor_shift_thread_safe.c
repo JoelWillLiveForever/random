@@ -1,3 +1,7 @@
+#include <stdint.h>
+#include <limits.h>
+#include <time.h>
+
 #include "xor_shift_thread_safe.h"
 
 // потоко-безопасные реализации
@@ -46,9 +50,8 @@ uint64_t next_xs1024_thread_safe(uint64_t seed, uint64_t *xor_shift_64_value, ui
     else if ( !(*xor_shift_64_value) )
         (*xor_shift_64_value) = time(NULL);
 
-    for ((*xor_shift_1024_bank_index) = 0; (*xor_shift_1024_bank_index) < 16; (*xor_shift_1024_bank_index)++)
-        xor_shift_1024_bank_numbers[(*xor_shift_1024_bank_index)] = xs64_gen_thread_safe( xor_shift_64_value );
-    (*xor_shift_1024_bank_index) = 0;
+    for (unsigned int i = 0; i < 16; i++)
+        xor_shift_1024_bank_numbers[i] = xs64_gen_thread_safe( xor_shift_64_value );
 
     return xs1024_gen_thread_safe( xor_shift_1024_bank_numbers, xor_shift_1024_bank_index );
 }

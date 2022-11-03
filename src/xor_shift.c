@@ -1,7 +1,11 @@
+#include <stdint.h>
+#include <limits.h>
+#include <time.h>
+
 #include "xor_shift.h"
 
 uint64_t current_xs64_value;
-uint64_t xs64_gen()
+uint64_t xs64_gen(void)
 {
     current_xs64_value ^= (current_xs64_value >> 12);
     current_xs64_value ^= (current_xs64_value << 25);
@@ -14,7 +18,7 @@ uint64_t xs64_gen()
 
 uint64_t bank_numbers[16]; 
 uint32_t bank_index = 0;
-uint64_t xs1024_gen()
+uint64_t xs1024_gen(void)
 {
     uint64_t num1 = bank_numbers[bank_index];
 
@@ -48,9 +52,8 @@ uint64_t next_xs1024(uint64_t seed)
     else if (!current_xs64_value)
         current_xs64_value = time(NULL);
 
-    for (bank_index = 0; bank_index < 16; bank_index++)
-        bank_numbers[bank_index] = xs64_gen();
-    bank_index = 0;
+    for (char i = 0; i < 16; i++)
+        bank_numbers[i] = xs64_gen();
 
     return xs1024_gen();
 }
