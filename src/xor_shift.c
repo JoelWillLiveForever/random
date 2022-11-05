@@ -52,7 +52,7 @@ uint64_t next_xs1024(uint64_t seed)
     else if (!current_xs64_value)
         current_xs64_value = time(NULL);
 
-    for (char i = 0; i < 16; i++)
+    for (unsigned int i = 0; i < 16; i++)
         bank_numbers[i] = xs64_gen();
 
     return xs1024_gen();
