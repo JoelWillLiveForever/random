@@ -6,10 +6,11 @@
 #include <time.h>
 
 #ifndef RANDOM_MAX
-#define RANDOM_MAX UINT64_MAX
+    #define RANDOM_MAX UINT64_MAX
 #endif
 
-uint64_t next_xs64_thread_safe(uint64_t seed, uint64_t *xs64_value);
-uint64_t next_xs1024_thread_safe(uint64_t seed, uint64_t *xs64_value, uint64_t *xs1024_bank_numbers, uint32_t *xs1024_bank_index);
+uint64_t next_xs64_thread_safe( uint64_t seed, uint64_t *xs64_value );
+uint64_t next_xs1024_thread_safe( uint64_t seed, uint64_t *xs64_value, uint64_t *xs1024_bank_numbers,
+                                  uint32_t *xs1024_bank_index );
 
 #endif

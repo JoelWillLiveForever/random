@@ -50,3 +50,6 @@ build/
 
 # Ignore all CMakeSettings.json files
 CMakeSettings.json
+
+# Ignore all .orig files (astyle)
+*.orig
