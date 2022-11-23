@@ -2,7 +2,7 @@
 #include <limits.h>
 #include <time.h>
 
-#include "xor_shift.h"
+#include <random/xor_shift.h>
 
 uint64_t current_xs64_value;
 uint64_t xs64_gen( void )

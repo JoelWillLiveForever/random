@@ -2,7 +2,7 @@
 #include <limits.h>
 #include <time.h>
 
-#include "xor_shift_thread_safe.h"
+#include <random/xor_shift_thread_safe.h>
 
 // потоко-безопасные реализации
 uint64_t xs64_gen_thread_safe( uint64_t *pointer_to_xs64_value )

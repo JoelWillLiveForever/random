@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.14)
+project(random-generate-one-random-number
+    LANGUAGES C CXX
+)
+
+include("../../cmake/utils.cmake")
+string(COMPARE EQUAL "${CMAKE_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}" is_top_level)
+
+if(is_top_level)
+    find_package(random REQUIRED)
+endif()
+
+set(sources main.cpp)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${sources})
+
+add_executable(random-generate-one-random-number)
+target_sources(random-generate-one-random-number PRIVATE ${sources})
+target_link_libraries(random-generate-one-random-number PRIVATE random::random)
+
+if(NOT is_top_level)
+    win_copy_deps_to_target_dir(random-generate-one-random-number random::random)
+endif()
