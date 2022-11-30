@@ -13,13 +13,13 @@
     #define RANDOM_MAX UINT64_MAX
 #endif
 
-RANDOM_EXPORT struct RandomContext64
+struct RandomContext64
 {
     uint64_t seed;
     uint64_t current_value;
 };
 
-RANDOM_EXPORT struct RandomContext1024
+struct RandomContext1024
 {
     struct RandomContext64 context64;
     uint64_t *bank;
