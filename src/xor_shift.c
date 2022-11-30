@@ -2,59 +2,142 @@
 #include <limits.h>
 #include <time.h>
 
+#include <malloc.h>
+
+#include <stdio.h>
+
 #include <random/xor_shift.h>
 
-uint64_t current_xs64_value;
-uint64_t xs64_gen( void )
+// XorShift64
+struct RandomContext64 InitRandomContext64()
 {
-    current_xs64_value ^= ( current_xs64_value >> 12 );
-    current_xs64_value ^= ( current_xs64_value << 25 );
-    current_xs64_value ^= ( current_xs64_value >> 27 );
+    struct RandomContext64 context;
 
-    current_xs64_value *= 2685821657736338717ULL;
+    context.seed = time(NULL);
+    context.current_value = context.seed;
 
-    return current_xs64_value;
+    return context;
 }
 
-uint64_t bank_numbers[16];
-uint32_t bank_index = 0;
-uint64_t xs1024_gen( void )
+struct RandomContext64 InitRandomContext64_WithSeed(uint64_t seed)
 {
-    uint64_t num1 = bank_numbers[bank_index];
+    struct RandomContext64 context;
 
-    bank_index++;
-    bank_index &= 15;
+    context.seed = seed;
+    context.current_value = seed;
 
-    uint64_t num2 = bank_numbers[bank_index];
-
-    num2 ^= ( num2 << 31 );
-    num2 ^= ( num2 >> 11 );
-    num1 ^= ( num1 >> 30 );
-
-    bank_numbers[bank_index] = num1 ^ num2;
-
-    return bank_numbers[bank_index] * 1181783497276652981ULL;
+    return context;
 }
 
-uint64_t next_xs64( uint64_t seed )
+void seed_xs64( struct RandomContext64 *context, uint64_t seed )
 {
-    if ( seed )
-        current_xs64_value = seed;
-    else if ( !current_xs64_value )
-        current_xs64_value = time( NULL );
-
-    return xs64_gen();
+    context->seed = seed;
+    context->current_value = seed;
 }
 
-uint64_t next_xs1024( uint64_t seed )
+uint64_t next_xs64( struct RandomContext64 *context )
 {
-    if ( seed )
-        current_xs64_value = seed;
-    else if ( !current_xs64_value )
-        current_xs64_value = time( NULL );
+    context->current_value ^= (context->current_value >> 12 );
+    context->current_value ^= (context->current_value << 25 );
+    context->current_value ^= (context->current_value >> 27 );
 
-    for ( unsigned int i = 0; i < 16; i++ )
-        bank_numbers[i] = xs64_gen();
+    context->current_value *= 2685821657736338717ULL;
 
-    return xs1024_gen();
+    return context->current_value;
+}
+
+double convert_to_double_xs64(struct RandomContext64* context)
+{
+    double value = (context->current_value / (double)RANDOM_MAX);
+    return value;
+}
+
+float convert_to_float_xs64(struct RandomContext64* context)
+{
+    return (float)convert_to_double_xs64(context);
+}
+
+// XorShift1024
+struct RandomContext1024 InitRandomContext1024()
+{
+    struct RandomContext64 context64;
+    context64.seed = time(NULL);
+    context64.current_value = context64.seed;
+
+    struct RandomContext1024 context1024;
+    context1024.context64 = context64;
+    context1024.bank = (uint64_t*)calloc(16, sizeof(uint64_t));
+    context1024.index = 0;
+
+    for (unsigned int i = 0; i < 16; i++)
+        context1024.bank[i] = next_xs64(&context1024.context64);
+    context1024.context64.current_value = context1024.context64.seed;
+
+    return context1024;
+}
+
+struct RandomContext1024 InitRandomContext1024_WithSeed(uint64_t seed)
+{
+    struct RandomContext64 context64;
+    context64.seed = seed;
+    context64.current_value = seed;
+
+    struct RandomContext1024 context1024;
+    context1024.context64 = context64;
+    context1024.bank = (uint64_t*)calloc(16, sizeof(uint64_t));
+    context1024.index = 0;
+
+    for (unsigned int i = 0; i < 16; i++)
+        context1024.bank[i] = next_xs64(&context1024.context64);
+    context1024.context64.current_value = seed;
+
+    return context1024;
+}
+
+void FreeRandomContext1024(struct RandomContext1024* context)
+{
+    free(context->bank);
+}
+
+void seed_xs1024(struct RandomContext1024* context, uint64_t seed)
+{
+    seed_xs64(&context->context64, seed);
+
+    for (unsigned int i = 0; i < 16; i++)
+        context->bank[i] = next_xs64(&context->context64);
+
+    context->context64.current_value = seed;
+    context->index = 0;
+}
+
+uint64_t next_xs1024(struct RandomContext1024* context)
+{
+    uint64_t num1 = context->bank[context->index];
+
+    context->index++;
+    context->index &= 15;
+
+    uint64_t num2 = context->bank[context->index];
+
+    num2 ^= (num2 << 31);
+    num2 ^= (num2 >> 11);
+    num1 ^= (num1 >> 30);
+
+    context->bank[context->index] = num1 ^ num2;
+
+    uint64_t ret = context->bank[context->index] * 1181783497276652981ULL;
+    context->context64.current_value = ret;
+
+    return ret;
+}
+
+double convert_to_double_xs1024(struct RandomContext1024* context)
+{
+    double value = context->context64.current_value / (double)RANDOM_MAX;
+    return value;
+}
+
+float convert_to_float_xs1024(struct RandomContext1024* context)
+{
+    return (float)convert_to_double_xs1024(context);
 }
