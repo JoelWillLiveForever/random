@@ -1,1 +1,2 @@
 add_subdirectory(generate_one_random_number)
+add_subdirectory(generate_100_numbers_by_rand16)

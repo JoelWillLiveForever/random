@@ -1,6 +1,7 @@
 extern "C"
 {
 #include <random/xor_shift.h>
+#include <random/rand16.h>
 }
 #include <gtest/gtest.h>
 
@@ -64,15 +65,15 @@ TEST( xor_shift_64, convert_to_float_test )
 
 TEST( xor_shift_64, generate_sequence_test )
 {
-    RandomContext64 context = InitRandomContext64_WithSeed( 1337ULL );
+    RandomContext64 context = InitRandomContext64_WithSeed( 0303ULL );
 
     unsigned long long value1 = next_xs64( &context ),
                        value2 = next_xs64( &context ),
                        value3 = next_xs64( &context );
 
-    EXPECT_EQ( value1, 4248603512886213755ULL );
-    EXPECT_EQ( value2, 12262954633532458819ULL );
-    EXPECT_EQ( value3, 6826641281920579293ULL );
+    EXPECT_EQ( value1, 13864048640308667015ULL );
+    EXPECT_EQ( value2, 4660998655316946880ULL );
+    EXPECT_EQ( value3, 12156090407269133075ULL );
 }
 
 TEST( xor_shift_1024, generate_number_test )
@@ -138,13 +139,85 @@ TEST( xor_shift_1024, convert_to_float_test )
 
 TEST( xor_shift_1024, generate_sequence_test )
 {
-    RandomContext1024 context = InitRandomContext1024_WithSeed( 1337ULL );
+    RandomContext1024 context = InitRandomContext1024_WithSeed( 3112ULL );
 
     unsigned long long value1 = next_xs1024( &context ),
                        value2 = next_xs1024( &context ),
                        value3 = next_xs1024( &context );
 
-    EXPECT_EQ( value1, 960365845697173490ULL );
-    EXPECT_EQ( value2, 11511017244924075484ULL );
-    EXPECT_EQ( value3, 4093647072466488439ULL );
+    EXPECT_EQ( value1, 2900618178704604021ULL );
+    EXPECT_EQ( value2, 15276830737849034876ULL );
+    EXPECT_EQ( value3, 15355750853850582283ULL );
+}
+
+// rand16
+TEST( rand16, generate_number_test )
+{
+    RandomContext16 context = InitRandomContext16_WithSeed( 1337 );
+    unsigned short int value = next_rand16( &context );
+
+    EXPECT_EQ( value, 57921 );
+}
+
+TEST( rand16, default_init_test )
+{
+    unsigned short int value = 0;
+
+    RandomContext16 context = InitRandomContext16();
+    value = next_rand16( &context );
+
+    EXPECT_GT( value, 0 );
+}
+
+TEST( rand16, change_seed_after_default_init_test )
+{
+    RandomContext16 context = InitRandomContext16();
+
+    seed_rand16( &context, 1337 );
+    unsigned short int value = next_rand16( &context );
+
+    EXPECT_EQ( value, 57921 );
+}
+
+TEST( rand16, returned_value_and_context_value_assert_eq_test )
+{
+    RandomContext16 context = InitRandomContext16_WithSeed( 1337 );
+
+    unsigned short int returned_value = next_rand16( &context );
+    unsigned short int context_value = context.current_value;
+
+    EXPECT_EQ( returned_value, context_value );
+}
+
+TEST( rand16, convert_to_double_test )
+{
+    RandomContext16 context = InitRandomContext16_WithSeed( 1337 );
+    next_rand16( &context ); // выполнить генерацию
+
+    double value = convert_to_float_rand16( &context );
+
+    ASSERT_NEAR( value, 0.88, 0.01 );
+}
+
+TEST( rand16, convert_to_float_test )
+{
+    RandomContext16 context = InitRandomContext16_WithSeed( 1337 );
+    next_rand16( &context ); // выполнить генерацию
+
+    float value = convert_to_float_rand16( &context );
+
+    ASSERT_NEAR( value, 0.88, 0.01 );
+}
+
+TEST( rand16, generate_sequence_test )
+{
+    RandomContext16 context = InitRandomContext16_WithSeed( 2302 );
+
+    unsigned long long value1 = next_rand16( &context ),
+                       value2 = next_rand16( &context ),
+                       value3 = next_rand16( &context );
+
+    EXPECT_EQ( value1, 39606 );
+    EXPECT_EQ( value2, 16359 );
+    EXPECT_EQ( value3, 55260 );
 }

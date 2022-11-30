@@ -58,8 +58,12 @@ generate_export_header(random EXPORT_FILE_NAME include/random/${export_file_name
 
 set(sources
     include/random/export.h
+
     include/random/xor_shift.h
-    src/xor_shift.c)
+    include/random/rand16.h
+
+    src/xor_shift.c
+    src/rand16.c)
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${sources})
 
 #----------------------------------------------------------------------------------------------------------------------

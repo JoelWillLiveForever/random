@@ -4,7 +4,6 @@
 #include <random/export.h>
 
 #include <stdint.h>
-#include <limits.h>
 #include <time.h>
 
 #include <malloc.h>
@@ -33,8 +32,6 @@ RANDOM_EXPORT struct RandomContext64 InitRandomContext64_WithSeed( uint64_t seed
 //RANDOM_EXPORT void FreeRandomContext64(struct RandomContext64 *context);
 
 RANDOM_EXPORT void seed_xs64( struct RandomContext64 *context, uint64_t seed );
-RANDOM_EXPORT uint64_t next_xs64( struct RandomContext64 *context );
-
 RANDOM_EXPORT uint64_t next_xs64( struct RandomContext64 *context );
 
 RANDOM_EXPORT double convert_to_double_xs64( struct RandomContext64 *context );

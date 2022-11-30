@@ -1,12 +1,9 @@
+#include <random/xor_shift.h>
+
 #include <stdint.h>
-#include <limits.h>
 #include <time.h>
 
 #include <malloc.h>
-
-#include <stdio.h>
-
-#include <random/xor_shift.h>
 
 // XorShift64
 struct RandomContext64 InitRandomContext64()
