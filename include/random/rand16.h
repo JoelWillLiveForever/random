@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include <time.h>
+#include <limits.h>
 
 #ifndef RANDOM16_MAX
     #define RANDOM16_MAX UINT16_MAX
@@ -17,8 +18,8 @@ struct RandomContext16
 };
 
 // Аналог функции rand()
-RANDOM_EXPORT struct RandomContext16 InitRandomContext16();
-RANDOM_EXPORT struct RandomContext16 InitRandomContext16_WithSeed( uint16_t seed );
+RANDOM_EXPORT void InitRandomContext16( struct RandomContext16 *context );
+RANDOM_EXPORT void InitRandomContext16_WithSeed( struct RandomContext16 *context, uint16_t seed );
 
 RANDOM_EXPORT void seed_rand16( struct RandomContext16 *context, uint16_t seed );
 RANDOM_EXPORT uint16_t next_rand16( struct RandomContext16 *context );

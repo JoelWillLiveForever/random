@@ -8,7 +8,8 @@ int main( int, char ** )
 {
     std::cout << "rand16 max value: " << RANDOM16_MAX << '\n';
 
-    RandomContext16 rctx = InitRandomContext16();
+    RandomContext16 rctx;
+    InitRandomContext16( &rctx );
 
     unsigned int counter = 100;
 
