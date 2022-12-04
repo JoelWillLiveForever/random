@@ -2,9 +2,6 @@
 
 #include <stdint.h>
 #include <time.h>
-#include <float.h>
-
-#include <malloc.h>
 
 // XorShift64
 void InitRandomContext64( RandomContext64 *context )
@@ -36,16 +33,101 @@ uint64_t next_xs64( RandomContext64 *context )
     return context->current_value;
 }
 
+typedef union
+{
+    double double_value;
+    uint64_t integer_value;
+} DoubleInteger;
+
 double convert_to_double_xs64( RandomContext64 *context )
 {
-    double value = ( context->current_value / ( double )RANDOM_MAX );
-    return value;
+    DoubleInteger di;
+    di.integer_value = context->current_value;
+
+    di.integer_value >>= 9;
+
+    di.integer_value |= 0x3F80000000000000;
+    di.integer_value &= 0xFFEFFFFFFFFFFFFF;
+
+    // то же самое, но в двоичном формате
+    //di.integer_value |= 0b0011111110000000000000000000000000000000000000000000000000000000U;
+    //di.integer_value &= 0b1111111111101111111111111111111111111111111111111111111111111111U;
+
+    return di.double_value;
+}
+
+// запишем float и integer в один и тот же участок памяти,
+// чтобы иметь возможность работать с битами для типа float
+typedef union
+{
+    float float_value;
+    uint32_t integer_value;
+} FloatInteger;
+
+#if 0
+#include <stdio.h>
+
+void printBits( size_t const size, void const *const ptr )
+{
+    unsigned char *b = ( unsigned char * )ptr;
+    unsigned char byte;
+    int i, j;
+
+    for ( i = size - 1; i >= 0; i-- )
+    {
+        for ( j = 7; j >= 0; j-- )
+        {
+            byte = ( b[i] >> j ) & 1;
+            printf( "%u", byte );
+        }
+    }
+
+    puts( "" );
 }
 
 float convert_to_float_xs64( RandomContext64 *context )
 {
-    return ( float )convert_to_double_xs64( context );
+    // преобразовать сгенерировванное число в тип float в диапазон (0..1)
+    FloatInteger fi;
+    fi.integer_value = context->current_value;
+
+    fprintf( stdout, "\nBefore: " );
+    printBits( sizeof( uint32_t ), &fi.integer_value );
+
+    fi.integer_value >>= 6;
+
+    fprintf( stdout, "Bitwise: " );
+    printBits( sizeof( uint32_t ), &fi.integer_value );
+
+    fi.integer_value |= 0b00111100000000000000000000000000U;
+    fi.integer_value &= 0b11111111011111111111111111111111U;
+
+    fprintf( stdout, "After: " );
+    printBits( sizeof( uint32_t ), &fi.integer_value );
+
+    return fi.float_value;
 }
+#else
+float convert_to_float_xs64( RandomContext64 *context )
+{
+    // Визуальный float: https://www.h-schmidt.net/FloatConverter/IEEE754.html
+    // преобразовать сгенерировванное число в тип float в диапазон (0..1)
+
+    FloatInteger fi;
+    fi.integer_value = context->current_value;
+
+    fi.integer_value >>= 6;
+
+    fi.integer_value |= 0x3C000000;
+    fi.integer_value &= 0xFF7FFFFF;
+
+    // то же самое, но в двоичном формате
+    //fi.integer_value |= 0b00111100000000000000000000000000U;
+    //fi.integer_value &= 0b11111111011111111111111111111111U;
+
+    return fi.float_value;
+}
+#endif
 
 // XorShift1024
 void InitRandomContext1024( RandomContext1024 *context1024 )
@@ -110,20 +192,37 @@ uint64_t next_xs1024( RandomContext1024 *context )
 
 double convert_to_double_xs1024( RandomContext1024 *context )
 {
-    //double value = context->context64.current_value / ( double )RANDOM_MAX;
-    //double double_value = -1;
+    DoubleInteger di;
+    di.integer_value = context->context64.current_value;
 
-    //uint32_t value = UINT32_MAX;
-    //value = value >> 9;
+    di.integer_value >>= 9;
 
+    di.integer_value |= 0x3F80000000000000;
+    di.integer_value &= 0xFFEFFFFFFFFFFFFF;
 
-    //static_assert(sizeof(double) == sizeof(uint64_t), "oops");
-    //memcpy(&context->context64.current_value, &double_value, sizeof(double_value));
+    // то же самое, но в двоичном формате
+    //di.integer_value |= 0b0011111110000000000000000000000000000000000000000000000000000000U;
+    //di.integer_value &= 0b1111111111101111111111111111111111111111111111111111111111111111U;
 
-    return convert_to_double_xs64( &context->context64 );
+    return di.double_value;
 }
 
 float convert_to_float_xs1024( RandomContext1024 *context )
 {
-    return convert_to_float_xs64( &context->context64 );
+    // Визуальный float: https://www.h-schmidt.net/FloatConverter/IEEE754.html
+    // преобразовать сгенерировванное число в тип float в диапазон (0..1)
+
+    FloatInteger fi;
+    fi.integer_value = context->context64.current_value;
+
+    fi.integer_value >>= 6;
+
+    fi.integer_value |= 0x3C000000;
+    fi.integer_value &= 0xFF7FFFFF;
+
+    // то же самое, но в двоичном формате
+    //fi.integer_value |= 0b00111100000000000000000000000000U;
+    //fi.integer_value &= 0b11111111011111111111111111111111U;
+
+    return fi.float_value;
 }

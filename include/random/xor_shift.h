@@ -5,9 +5,6 @@
 
 #include <stdint.h>
 #include <time.h>
-#include <float.h>
-
-#include <malloc.h>
 
 #ifndef RANDOM_MAX
     #define RANDOM_MAX UINT64_MAX

@@ -7,6 +7,7 @@ extern "C"
 int main( int, char ** )
 {
     std::cout << "rand16 max value: " << RANDOM16_MAX << '\n';
+    std::cout << "Random values: \n";
 
     RandomContext16 rctx;
     InitRandomContext16( &rctx );
@@ -16,8 +17,10 @@ int main( int, char ** )
     while ( counter-- )
     {
         unsigned short int random = next_rand16( &rctx );
-        std::cout << "Random value by rand16: " << random << std::endl;
+        std::cout << random << '\n';
     }
+
+    std::cout << std::endl;
 
     return 0;
 }

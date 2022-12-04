@@ -5,7 +5,6 @@
 
 #include <stdint.h>
 #include <time.h>
-#include <limits.h>
 
 #ifndef RANDOM16_MAX
     #define RANDOM16_MAX UINT16_MAX

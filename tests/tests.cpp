@@ -58,7 +58,7 @@ TEST( xor_shift_64, convert_to_double_test )
 
     double value = convert_to_float_xs64( &context );
 
-    ASSERT_NEAR( value, 0.23, 0.01 );
+    ASSERT_NEAR( value, 0.16, 0.01 );
 }
 
 TEST( xor_shift_64, convert_to_float_test )
@@ -70,7 +70,7 @@ TEST( xor_shift_64, convert_to_float_test )
 
     float value = convert_to_float_xs64( &context );
 
-    ASSERT_NEAR( value, 0.23, 0.01 );
+    ASSERT_NEAR( value, 0.16, 0.01 );
 }
 
 TEST( xor_shift_64, generate_sequence_test )
@@ -140,7 +140,7 @@ TEST( xor_shift_1024, convert_to_double_test )
 
     double value = convert_to_float_xs1024( &context );
 
-    ASSERT_NEAR( value, 0.05, 0.01 );
+    ASSERT_NEAR( value, 0.98, 0.01 );
 }
 
 TEST( xor_shift_1024, convert_to_float_test )
@@ -152,7 +152,7 @@ TEST( xor_shift_1024, convert_to_float_test )
 
     float value = convert_to_float_xs1024( &context );
 
-    ASSERT_NEAR( value, 0.05, 0.01 );
+    ASSERT_NEAR( value, 0.98, 0.01 );
 }
 
 TEST( xor_shift_1024, generate_sequence_test )
@@ -223,7 +223,7 @@ TEST( rand16, convert_to_double_test )
 
     double value = convert_to_float_rand16( &context );
 
-    ASSERT_NEAR( value, 0.88, 0.01 );
+    ASSERT_NEAR( value, 0.53, 0.01 );
 }
 
 TEST( rand16, convert_to_float_test )
@@ -235,7 +235,7 @@ TEST( rand16, convert_to_float_test )
 
     float value = convert_to_float_rand16( &context );
 
-    ASSERT_NEAR( value, 0.88, 0.01 );
+    ASSERT_NEAR( value, 0.53, 0.01 );
 }
 
 TEST( rand16, generate_sequence_test )
