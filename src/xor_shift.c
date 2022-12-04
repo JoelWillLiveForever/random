@@ -7,25 +7,25 @@
 #include <malloc.h>
 
 // XorShift64
-void InitRandomContext64( struct RandomContext64 *context )
+void InitRandomContext64( RandomContext64 *context )
 {
     context->seed = time( NULL );
     context->current_value = context->seed;
 }
 
-void InitRandomContext64_WithSeed( struct RandomContext64 *context, uint64_t seed )
+void InitRandomContext64_WithSeed( RandomContext64 *context, uint64_t seed )
 {
     context->seed = seed;
     context->current_value = seed;
 }
 
-void seed_xs64( struct RandomContext64 *context, uint64_t seed )
+void seed_xs64( RandomContext64 *context, uint64_t seed )
 {
     context->seed = seed;
     context->current_value = seed;
 }
 
-uint64_t next_xs64( struct RandomContext64 *context )
+uint64_t next_xs64( RandomContext64 *context )
 {
     context->current_value ^= ( context->current_value >> 12 );
     context->current_value ^= ( context->current_value << 25 );
@@ -36,21 +36,21 @@ uint64_t next_xs64( struct RandomContext64 *context )
     return context->current_value;
 }
 
-double convert_to_double_xs64( struct RandomContext64 *context )
+double convert_to_double_xs64( RandomContext64 *context )
 {
     double value = ( context->current_value / ( double )RANDOM_MAX );
     return value;
 }
 
-float convert_to_float_xs64( struct RandomContext64 *context )
+float convert_to_float_xs64( RandomContext64 *context )
 {
     return ( float )convert_to_double_xs64( context );
 }
 
 // XorShift1024
-void InitRandomContext1024( struct RandomContext1024 *context1024 )
+void InitRandomContext1024( RandomContext1024 *context1024 )
 {
-    struct RandomContext64 context64;
+    RandomContext64 context64;
     InitRandomContext64( &context64 );
 
     context1024->context64 = context64;
@@ -62,9 +62,9 @@ void InitRandomContext1024( struct RandomContext1024 *context1024 )
     context1024->context64.current_value = context1024->context64.seed;
 }
 
-void InitRandomContext1024_WithSeed( struct RandomContext1024 *context1024, uint64_t seed )
+void InitRandomContext1024_WithSeed( RandomContext1024 *context1024, uint64_t seed )
 {
-    struct RandomContext64 context64;
+    RandomContext64 context64;
     InitRandomContext64_WithSeed( &context64, seed );
 
     context1024->context64 = context64;
@@ -76,7 +76,7 @@ void InitRandomContext1024_WithSeed( struct RandomContext1024 *context1024, uint
     context1024->context64.current_value = seed;
 }
 
-void seed_xs1024( struct RandomContext1024 *context, uint64_t seed )
+void seed_xs1024( RandomContext1024 *context, uint64_t seed )
 {
     seed_xs64( &context->context64, seed );
 
@@ -87,7 +87,7 @@ void seed_xs1024( struct RandomContext1024 *context, uint64_t seed )
     context->index = 0;
 }
 
-uint64_t next_xs1024( struct RandomContext1024 *context )
+uint64_t next_xs1024( RandomContext1024 *context )
 {
     uint64_t num1 = context->bank[context->index];
 
@@ -108,7 +108,7 @@ uint64_t next_xs1024( struct RandomContext1024 *context )
     return ret;
 }
 
-double convert_to_double_xs1024( struct RandomContext1024 *context )
+double convert_to_double_xs1024( RandomContext1024 *context )
 {
     //double value = context->context64.current_value / ( double )RANDOM_MAX;
     //double double_value = -1;
@@ -120,10 +120,10 @@ double convert_to_double_xs1024( struct RandomContext1024 *context )
     //static_assert(sizeof(double) == sizeof(uint64_t), "oops");
     //memcpy(&context->context64.current_value, &double_value, sizeof(double_value));
 
-    return convert_to_double_xs64(&context->context64);
+    return convert_to_double_xs64( &context->context64 );
 }
 
-float convert_to_float_xs1024( struct RandomContext1024 *context )
+float convert_to_float_xs1024( RandomContext1024 *context )
 {
-    return convert_to_float_xs64(&context->context64);
+    return convert_to_float_xs64( &context->context64 );
 }
