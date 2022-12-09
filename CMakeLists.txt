@@ -61,10 +61,12 @@ set(sources
     include/random/export.h
 
     include/random/xor_shift.h
-    include/random/rand16.h
+    include/random/rand.h
+    include/random/converter.h
 
     src/xor_shift.c
-    src/rand16.c)
+    src/rand.c
+    src/converter.c)
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${sources})
 
 #----------------------------------------------------------------------------------------------------------------------

@@ -1,7 +1,8 @@
 extern "C"
 {
 #include <random/xor_shift.h>
-#include <random/rand16.h>
+#include <random/rand.h>
+#include <random/converter.h>
 }
 #include <gtest/gtest.h>
 
@@ -56,9 +57,9 @@ TEST( xor_shift_64, convert_to_double_test )
 
     next_xs64( &context ); // выполнить генерацию
 
-    double value = convert_to_float_xs64( &context );
+    double value = convert_to_double_xs64( &context );
 
-    ASSERT_NEAR( value, 0.16, 0.01 );
+    ASSERT_NEAR( value, 0.23, 0.01 );
 }
 
 TEST( xor_shift_64, convert_to_float_test )
@@ -70,7 +71,7 @@ TEST( xor_shift_64, convert_to_float_test )
 
     float value = convert_to_float_xs64( &context );
 
-    ASSERT_NEAR( value, 0.16, 0.01 );
+    ASSERT_NEAR( value, 0.23, 0.01 );
 }
 
 TEST( xor_shift_64, generate_sequence_test )
@@ -138,9 +139,9 @@ TEST( xor_shift_1024, convert_to_double_test )
 
     next_xs1024( &context ); // выполнить генерацию
 
-    double value = convert_to_float_xs1024( &context );
+    double value = convert_to_double_xs1024( &context );
 
-    ASSERT_NEAR( value, 0.98, 0.01 );
+    ASSERT_NEAR( value, 0.05, 0.01 );
 }
 
 TEST( xor_shift_1024, convert_to_float_test )
@@ -152,7 +153,7 @@ TEST( xor_shift_1024, convert_to_float_test )
 
     float value = convert_to_float_xs1024( &context );
 
-    ASSERT_NEAR( value, 0.98, 0.01 );
+    ASSERT_NEAR( value, 0.05, 0.01 );
 }
 
 TEST( xor_shift_1024, generate_sequence_test )
@@ -177,7 +178,7 @@ TEST( rand16, generate_number_test )
 
     unsigned short int value = next_rand16( &context );
 
-    EXPECT_EQ( value, 57921 );
+    EXPECT_EQ( value, 34814 );
 }
 
 TEST( rand16, default_init_test )
@@ -200,7 +201,7 @@ TEST( rand16, change_seed_after_default_init_test )
     seed_rand16( &context, 1337 );
     unsigned short int value = next_rand16( &context );
 
-    EXPECT_EQ( value, 57921 );
+    EXPECT_EQ( value, 34814 );
 }
 
 TEST( rand16, returned_value_and_context_value_assert_eq_test )
@@ -221,7 +222,7 @@ TEST( rand16, convert_to_double_test )
 
     next_rand16( &context ); // выполнить генерацию
 
-    double value = convert_to_float_rand16( &context );
+    double value = convert_to_double_rand16( &context );
 
     ASSERT_NEAR( value, 0.53, 0.01 );
 }
@@ -247,7 +248,90 @@ TEST( rand16, generate_sequence_test )
                        value2 = next_rand16( &context ),
                        value3 = next_rand16( &context );
 
-    EXPECT_EQ( value1, 39606 );
-    EXPECT_EQ( value2, 16359 );
-    EXPECT_EQ( value3, 55260 );
+    EXPECT_EQ( value1, 41654 );
+    EXPECT_EQ( value2, 43979 );
+    EXPECT_EQ( value3, 21749 );
+}
+
+// rand32
+TEST( rand32, generate_number_test )
+{
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337 );
+
+    unsigned int value = next_rand32( &context );
+
+    EXPECT_EQ( value, 78628734 );
+}
+
+TEST( rand32, default_init_test )
+{
+    unsigned int value = 0;
+
+    RandomContext32 context;
+    InitRandomContext32( &context );
+
+    value = next_rand32( &context );
+
+    EXPECT_GT( value, 0 );
+}
+
+TEST( rand32, change_seed_after_default_init_test )
+{
+    RandomContext32 context;
+    InitRandomContext32( &context );
+
+    seed_rand32( &context, 1337 );
+    unsigned int value = next_rand32( &context );
+
+    EXPECT_EQ( value, 78628734 );
+}
+
+TEST( rand32, returned_value_and_context_value_assert_eq_test )
+{
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337 );
+
+    unsigned int returned_value = next_rand32( &context );
+    unsigned int context_value = context.current_value;
+
+    EXPECT_EQ( returned_value, context_value );
+}
+
+TEST( rand32, convert_to_double_test )
+{
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337 );
+
+    next_rand32( &context ); // выполнить генерацию
+
+    double value = convert_to_double_rand32( &context );
+
+    ASSERT_NEAR( value, 0.018, 0.001 );
+}
+
+TEST( rand32, convert_to_float_test )
+{
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337 );
+
+    next_rand32( &context ); // выполнить генерацию
+
+    float value = convert_to_float_rand32( &context );
+
+    ASSERT_NEAR( value, 0.018, 0.001 );
+}
+
+TEST( rand32, generate_sequence_test )
+{
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 2302 );
+
+    unsigned int value1 = next_rand32( &context ),
+                 value2 = next_rand32( &context ),
+                 value3 = next_rand32( &context );
+
+    EXPECT_EQ( value1, 1966434399 );
+    EXPECT_EQ( value2, 100962988 );
+    EXPECT_EQ( value3, 296422261 );
 }

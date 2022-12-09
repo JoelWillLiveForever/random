@@ -1,6 +1,6 @@
 extern "C"
 {
-#include <random/rand16.h>
+#include <random/rand.h>
 }
 #include <iostream>
 

@@ -1,7 +1,8 @@
 extern "C"
 {
-#include <random/rand16.h>
+#include <random/rand.h>
 #include <random/xor_shift.h>
+#include <random/converter.h>
 }
 #include <iostream>
 
@@ -86,6 +87,55 @@ int main( int, char ** )
     {
         next_rand16( &rctx16 );
         random = convert_to_float_rand16( &rctx16 );
+
+        std::cout << random << '\n';
+    }
+
+    // rand 32
+    RandomContext32 rctx32;
+    InitRandomContext32( &rctx32 );
+
+    std::cout << "\n\n[rand_32] Doubles:\n";
+    counter = 0;
+
+    while ( counter++ < AMOUNT )
+    {
+        next_rand32( &rctx32 );
+        random = convert_to_double_rand32( &rctx32 );
+
+        std::cout << random << '\n';
+    }
+
+    std::cout << "\n[rand_32] Floats:\n";
+    counter = 0;
+
+    while ( counter++ < AMOUNT )
+    {
+        next_rand32( &rctx32 );
+        random = convert_to_float_rand32( &rctx32 );
+
+        std::cout << random << '\n';
+    }
+
+    // convert from number
+    std::cout << "\n\n[convert_to_double] Doubles:\n";
+    counter = 0;
+
+    while ( counter++ < AMOUNT )
+    {
+        uint64_t value = next_xs64( &rctx64 );
+        random = convert_to_double( &value );
+
+        std::cout << random << '\n';
+    }
+
+    std::cout << "\n[convert_to_float] Floats:\n";
+    counter = 0;
+
+    while ( counter++ < AMOUNT )
+    {
+        uint32_t value = ( uint32_t )next_xs64( &rctx64 );
+        random = convert_to_float( &value );
 
         std::cout << random << '\n';
     }

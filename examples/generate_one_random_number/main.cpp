@@ -1,7 +1,8 @@
 extern "C"
 {
-#include <random/rand16.h>
+#include <random/rand.h>
 #include <random/xor_shift.h>
+#include <random/converter.h>
 }
 #include <iostream>
 
@@ -30,6 +31,14 @@ int main( int, char ** )
 
     double rand16_random_value = convert_to_double_rand16( &rctx_16 );
     std::cout << "Random value by rand16: " << rand16_random_value << std::endl;
+
+    RandomContext32 rctx_32;
+    InitRandomContext32( &rctx_32 );
+
+    next_rand32( &rctx_32 );
+
+    double rand32_random_value = convert_to_double_rand32( &rctx_32 );
+    std::cout << "Random value by rand32: " << rand32_random_value << std::endl;
 
     return 0;
 }
