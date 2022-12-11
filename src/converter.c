@@ -44,95 +44,80 @@ float convert_to_float( uint32_t *value )
     return fi.float_value;
 }
 
-#if 1
-double convert_to_double_xs64( RandomContext64 *context )
+double convert_to_double_xs16( RandomContext16 *context )
 {
+    uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
+
+    next_xs16( context ); // сгенерируем ещё 16 бит
+
+    rnd <<= 16;    // освободим место для новых 16 бит
+    rnd |= context->current_value;
+
+    next_xs16( context );
+
+    rnd <<= 16;
+    rnd |= context->current_value;
+
+    next_xs16( context );
+
+    rnd <<= 16;
+    rnd |= context->current_value;
+
     DoubleInteger di;
-    di.double_value = ( double )context->current_value;
+    di.double_value = ( double )rnd;
 
     di.integer_value &= 0x3FFFFFFFFFFFFFF;
     di.integer_value |= 0x3C00000000000000;
 
-    // то же самое, но в двоичном формате
-    //di.integer_value &= 0b0000001111111111111111111111111111111111111111111111111111111111ULL;
-    //di.integer_value |= 0b0011110000000000000000000000000000000000000000000000000000000000ULL;
-
     return di.double_value;
 }
-#else
-double convert_to_double_xs64( RandomContext64 *context )
+
+float convert_to_float_xs16( RandomContext16 *context )
 {
-    DoubleInteger di;
-    di.integer_value = context->current_value;
+    uint32_t rnd = context->current_value;
 
-    di.integer_value >>= 9;
+    next_xs16( context );
 
-    di.integer_value |= 0x3F80000000000000;
-    di.integer_value &= 0xFFEFFFFFFFFFFFFF;
+    rnd <<= 16;
+    rnd |= context->current_value;
 
-    // то же самое, но в двоичном формате
-    //di.integer_value |= 0b0011111110000000000000000000000000000000000000000000000000000000U;
-    //di.integer_value &= 0b1111111111101111111111111111111111111111111111111111111111111111U;
-
-    return di.double_value;
-}
-#endif
-
-#if 0
-#include <stdio.h>
-
-void printBits( size_t const size, void const *const ptr )
-{
-    unsigned char *b = ( unsigned char * )ptr;
-    unsigned char byte;
-    int i, j;
-
-    for ( i = size - 1; i >= 0; i-- )
-    {
-        for ( j = 7; j >= 0; j-- )
-        {
-            byte = ( b[i] >> j ) & 1;
-            printf( "%u", byte );
-        }
-    }
-
-    puts( "" );
-}
-
-float convert_to_float_xs64( RandomContext64 *context )
-{
     FloatInteger fi;
-    fi.integer_value = context->current_value;
+    fi.float_value = ( float )rnd;
 
-    fprintf( stdout, "\nBefore: " );
-    printBits( sizeof( uint32_t ), &fi.integer_value );
-
-    fi.integer_value >>= 6;
-
-    fprintf( stdout, "Bitwise: " );
-    printBits( sizeof( uint32_t ), &fi.integer_value );
-
-    fi.integer_value |= 0b00111100000000000000000000000000U;
-    fi.integer_value &= 0b11111111011111111111111111111111U;
-
-    fprintf( stdout, "After: " );
-    printBits( sizeof( uint32_t ), &fi.integer_value );
+    fi.integer_value &= 0b00001111111111111111111111111111U;
+    fi.integer_value |= 0b00110000000000000000000000000000U;
 
     return fi.float_value;
 }
-#else
-float convert_to_float_xs64( RandomContext64 *context )
+
+double convert_to_double_xs32( RandomContext32 *context )
+{
+    uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
+
+    next_xs32( context ); // сгенерируем ещё 16 бит
+
+    rnd <<= 32;    // освободим место для новых 16 бит
+    rnd |= context->current_value;
+
+    DoubleInteger di;
+    di.double_value = ( double )rnd;
+
+    di.integer_value &= 0x3FFFFFFFFFFFFFF;
+    di.integer_value |= 0x3C00000000000000;
+
+    return di.double_value;
+}
+
+float convert_to_float_xs32( RandomContext32 *context )
 {
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
 
-    // то же самое, но в двоичном формате
-    fi.integer_value &= 0b00011111111111111111111111111111U;
-    fi.integer_value |= 0b00100000000000000000000000000000U;
+    fi.integer_value &= 0b00001111111111111111111111111111U;
+    fi.integer_value |= 0b00110000000000000000000000000000U;
 
     return fi.float_value;
 }
-#endif
 
 double convert_to_double_xs1024( RandomContext1024 *context )
 {
@@ -228,6 +213,52 @@ float convert_to_float_rand32( RandomContext32 *context )
 
     fi.integer_value &= 0b00001111111111111111111111111111U;
     fi.integer_value |= 0b00110000000000000000000000000000U;
+
+    return fi.float_value;
+}
+
+#if 1
+double convert_to_double_64( RandomContext64 *context )
+{
+    DoubleInteger di;
+    di.double_value = ( double )context->current_value;
+
+    di.integer_value &= 0x3FFFFFFFFFFFFFF;
+    di.integer_value |= 0x3C00000000000000;
+
+    // то же самое, но в двоичном формате
+    //di.integer_value &= 0b0000001111111111111111111111111111111111111111111111111111111111ULL;
+    //di.integer_value |= 0b0011110000000000000000000000000000000000000000000000000000000000ULL;
+
+    return di.double_value;
+}
+#else
+double convert_to_double_64( RandomContext64 *context )
+{
+    DoubleInteger di;
+    di.integer_value = context->current_value;
+
+    di.integer_value >>= 9;
+
+    di.integer_value |= 0x3F80000000000000;
+    di.integer_value &= 0xFFEFFFFFFFFFFFFF;
+
+    // то же самое, но в двоичном формате
+    //di.integer_value |= 0b0011111110000000000000000000000000000000000000000000000000000000U;
+    //di.integer_value &= 0b1111111111101111111111111111111111111111111111111111111111111111U;
+
+    return di.double_value;
+}
+#endif
+
+float convert_to_float_64( RandomContext64 *context )
+{
+    FloatInteger fi;
+    fi.float_value = ( float )context->current_value;
+
+    // то же самое, но в двоичном формате
+    fi.integer_value &= 0b00011111111111111111111111111111U;
+    fi.integer_value |= 0b00100000000000000000000000000000U;
 
     return fi.float_value;
 }

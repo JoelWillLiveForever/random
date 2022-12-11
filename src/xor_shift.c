@@ -1,25 +1,27 @@
 #include <random/xor_shift.h>
 
-#include <stdint.h>
-#include <time.h>
+#include <random/context.h>
 
-// XorShift64
-void InitRandomContext64( RandomContext64 *context )
+uint16_t next_xs16( RandomContext16 *context )
 {
-    context->seed = time( NULL );
-    context->current_value = context->seed;
+    context->current_value ^= ( context->current_value >> 7 );
+    context->current_value ^= ( context->current_value << 9 );
+    context->current_value ^= ( context->current_value >> 8 );
+
+    //context->current_value *= 2685821657736338717ULL;
+
+    return context->current_value;
 }
 
-void InitRandomContext64_WithSeed( RandomContext64 *context, uint64_t seed )
+uint32_t next_xs32( RandomContext32 *context )
 {
-    context->seed = seed;
-    context->current_value = seed;
-}
+    context->current_value ^= ( context->current_value >> 13 );
+    context->current_value ^= ( context->current_value << 17 );
+    context->current_value ^= ( context->current_value >> 5 );
 
-void seed_xs64( RandomContext64 *context, uint64_t seed )
-{
-    context->seed = seed;
-    context->current_value = seed;
+    //context->current_value *= 2685821657736338717ULL;
+
+    return context->current_value;
 }
 
 uint64_t next_xs64( RandomContext64 *context )
@@ -50,27 +52,14 @@ void InitRandomContext1024( RandomContext1024 *context1024 )
 
 void InitRandomContext1024_WithSeed( RandomContext1024 *context1024, uint64_t seed )
 {
-    RandomContext64 context64;
-    InitRandomContext64_WithSeed( &context64, seed );
+    InitRandomContext64_WithSeed( &context1024->context64, seed );
 
-    context1024->context64 = context64;
     context1024->index = 0;
 
     for ( unsigned int i = 0; i < 16; i++ )
         context1024->bank[i] = next_xs64( &context1024->context64 );
 
     context1024->context64.current_value = seed;
-}
-
-void seed_xs1024( RandomContext1024 *context, uint64_t seed )
-{
-    seed_xs64( &context->context64, seed );
-
-    for ( unsigned int i = 0; i < 16; i++ )
-        context->bank[i] = next_xs64( &context->context64 );
-
-    context->context64.current_value = seed;
-    context->index = 0;
 }
 
 uint64_t next_xs1024( RandomContext1024 *context )

@@ -6,7 +6,7 @@ extern "C"
 
 int main( int, char ** )
 {
-    std::cout << "rand16 max value: " << RANDOM16_MAX << '\n';
+    std::cout << "rand16 max value: " << RAND16_MAX << '\n';
     std::cout << "Random values: \n";
 
     RandomContext16 rctx;

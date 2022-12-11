@@ -3,19 +3,25 @@
 
 #include <random/export.h>
 
-#include <stdint.h>
-#include <time.h>
+#include <random/context.h>
 
-#ifndef RANDOM_MAX
-    #define RANDOM_MAX UINT64_MAX
+#ifndef XS16_MAX
+    #define XS16_MAX UINT16_MAX
 #endif
 
-typedef struct
-{
-    uint64_t seed;
-    uint64_t current_value;
-} RandomContext64;
+#ifndef XS32_MAX
+    #define XS32_MAX UINT32_MAX
+#endif
 
+#ifndef XS64_MAX
+    #define XS64_MAX UINT64_MAX
+#endif
+
+#ifndef XS1024_MAX
+    #define XS1024_MAX XS64_MAX
+#endif
+
+// Контекст для XorShift1024 объявлен здесь, чтобы не тянуть его в модуль общих контекстов context.h
 typedef struct
 {
     RandomContext64 context64;
@@ -23,18 +29,19 @@ typedef struct
     uint32_t index;
 } RandomContext1024;
 
-// XorShift64
-RANDOM_EXPORT void InitRandomContext64( RandomContext64 *context );
-RANDOM_EXPORT void InitRandomContext64_WithSeed( RandomContext64 *context, uint64_t seed );
+// XorShift16
+RANDOM_EXPORT uint16_t next_xs16( RandomContext16 *context );
 
-RANDOM_EXPORT void seed_xs64( RandomContext64 *context, uint64_t seed );
+// XorShift32
+RANDOM_EXPORT uint32_t next_xs32( RandomContext32 *context );
+
+// XorShift64
 RANDOM_EXPORT uint64_t next_xs64( RandomContext64 *context );
 
-// XorShift1024
+// XorShift1024 (использует XorShift64 для инициализации)
 RANDOM_EXPORT void InitRandomContext1024( RandomContext1024 *context );
 RANDOM_EXPORT void InitRandomContext1024_WithSeed( RandomContext1024 *context, uint64_t seed );
 
-RANDOM_EXPORT void seed_xs1024( RandomContext1024 *context, uint64_t seed );
 RANDOM_EXPORT uint64_t next_xs1024( RandomContext1024 *context );
 
 #endif
