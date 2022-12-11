@@ -22,7 +22,7 @@ typedef union
     uint32_t integer_value;
 } FloatInteger;
 
-double convert_to_double( uint64_t *value )
+inline double convert_to_double( uint64_t *value )
 {
     DoubleInteger di;
     di.double_value = ( double ) * value;
@@ -33,7 +33,7 @@ double convert_to_double( uint64_t *value )
     return di.double_value;
 }
 
-float convert_to_float( uint32_t *value )
+inline float convert_to_float( uint32_t *value )
 {
     FloatInteger fi;
     fi.float_value = ( float ) * value;
@@ -44,7 +44,7 @@ float convert_to_float( uint32_t *value )
     return fi.float_value;
 }
 
-double convert_to_double_xs16( RandomContext16 *context )
+inline double convert_to_double_xs16( RandomContext16 *context )
 {
     uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
 
@@ -72,7 +72,7 @@ double convert_to_double_xs16( RandomContext16 *context )
     return di.double_value;
 }
 
-float convert_to_float_xs16( RandomContext16 *context )
+inline float convert_to_float_xs16( RandomContext16 *context )
 {
     uint32_t rnd = context->current_value;
 
@@ -90,7 +90,7 @@ float convert_to_float_xs16( RandomContext16 *context )
     return fi.float_value;
 }
 
-double convert_to_double_xs32( RandomContext32 *context )
+inline double convert_to_double_xs32( RandomContext32 *context )
 {
     uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
 
@@ -108,7 +108,7 @@ double convert_to_double_xs32( RandomContext32 *context )
     return di.double_value;
 }
 
-float convert_to_float_xs32( RandomContext32 *context )
+inline float convert_to_float_xs32( RandomContext32 *context )
 {
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
@@ -119,7 +119,7 @@ float convert_to_float_xs32( RandomContext32 *context )
     return fi.float_value;
 }
 
-double convert_to_double_xs1024( RandomContext1024 *context )
+inline double convert_to_double_xs1024( RandomContext1024 *context )
 {
     DoubleInteger di;
     di.double_value = ( double )context->context64.current_value;
@@ -130,7 +130,7 @@ double convert_to_double_xs1024( RandomContext1024 *context )
     return di.double_value;
 }
 
-float convert_to_float_xs1024( RandomContext1024 *context )
+inline float convert_to_float_xs1024( RandomContext1024 *context )
 {
     FloatInteger fi;
     fi.float_value = ( float )context->context64.current_value;
@@ -142,7 +142,7 @@ float convert_to_float_xs1024( RandomContext1024 *context )
     return fi.float_value;
 }
 
-double convert_to_double_rand16( RandomContext16 *context )
+inline double convert_to_double_rand16( RandomContext16 *context )
 {
     uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
 
@@ -170,7 +170,7 @@ double convert_to_double_rand16( RandomContext16 *context )
     return di.double_value;
 }
 
-float convert_to_float_rand16( RandomContext16 *context )
+inline float convert_to_float_rand16( RandomContext16 *context )
 {
     uint32_t rnd = context->current_value;
 
@@ -188,7 +188,7 @@ float convert_to_float_rand16( RandomContext16 *context )
     return fi.float_value;
 }
 
-double convert_to_double_rand32( RandomContext32 *context )
+inline double convert_to_double_rand32( RandomContext32 *context )
 {
     uint64_t rnd = context->current_value; // сейчас тут только 16 бит, а нужно 64 бита
 
@@ -206,7 +206,7 @@ double convert_to_double_rand32( RandomContext32 *context )
     return di.double_value;
 }
 
-float convert_to_float_rand32( RandomContext32 *context )
+inline float convert_to_float_rand32( RandomContext32 *context )
 {
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
@@ -218,7 +218,7 @@ float convert_to_float_rand32( RandomContext32 *context )
 }
 
 #if 1
-double convert_to_double_64( RandomContext64 *context )
+inline double convert_to_double_64( RandomContext64 *context )
 {
     DoubleInteger di;
     di.double_value = ( double )context->current_value;
@@ -233,7 +233,7 @@ double convert_to_double_64( RandomContext64 *context )
     return di.double_value;
 }
 #else
-double convert_to_double_64( RandomContext64 *context )
+inline double convert_to_double_64( RandomContext64 *context )
 {
     DoubleInteger di;
     di.integer_value = context->current_value;
@@ -251,7 +251,7 @@ double convert_to_double_64( RandomContext64 *context )
 }
 #endif
 
-float convert_to_float_64( RandomContext64 *context )
+inline float convert_to_float_64( RandomContext64 *context )
 {
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;

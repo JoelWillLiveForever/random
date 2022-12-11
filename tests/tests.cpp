@@ -3,8 +3,13 @@ extern "C"
 #include <random/xor_shift.h>
 #include <random/rand.h>
 #include <random/converter.h>
+#include <random/buffer_placeholder.h>
 }
+
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
+
+#include <iostream>
 
 TEST( xor_shift_64, generate_number_test )
 {
@@ -583,4 +588,230 @@ TEST( rand64, generate_sequence_test )
     EXPECT_EQ( value1, 6517405752473641110ULL );
     EXPECT_EQ( value2, 11158285421269214637ULL );
     EXPECT_EQ( value3, 18397993637796426680ULL );
+}
+
+//TEST(buffer_placeholder, xorshift_generic_func_test)
+//{
+//    RandomContext64 context;
+//    InitRandomContext64_WithSeed(&context, 1337ULL);
+//
+//    int size = 10;
+//    double* buffer = (double*)calloc(size, sizeof(double));
+//
+//    int ret = fill_buffer_xorshift(&context, buffer, size);
+//
+//    EXPECT_EQ(ret, 0);
+//}
+
+TEST( buffer_placeholder, fill_buffer_xs16_test )
+{
+    const double expected[] = { 0.38, 0.33, 0.27 };
+
+    RandomContext16 context;
+    InitRandomContext16_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_xs16( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_xs32_test )
+{
+    const double expected[] = { 0.03, 0.95, 0.35 };
+
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_xs32( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_xs64_test )
+{
+    const double expected[] = { 0.23, 0.66, 0.37 };
+
+    RandomContext64 context;
+    InitRandomContext64_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_xs64( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_xs1024_test )
+{
+    const double expected[] = { 0.05, 0.62, 0.22 };
+
+    RandomContext1024 context;
+    InitRandomContext1024_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_xs1024( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_rand16_test )
+{
+    const double expected[] = { 0.51, 0.33, 0.31 };
+
+    RandomContext16 context;
+    InitRandomContext16_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_rand16( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_rand32_test )
+{
+    const double expected[] = { 0.01, 0.21, 0.16 };
+
+    RandomContext32 context;
+    InitRandomContext32_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_rand32( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_rand64_test )
+{
+    const double expected[] = { 0.34, 0.20, 0.14 };
+
+    RandomContext64 context;
+    InitRandomContext64_WithSeed( &context, 1337ULL );
+
+    int size = 3;
+    double *buffer = ( double * )calloc( size, sizeof( double ) );
+
+    int ret = fill_buffer_rand64( &context, buffer, size );
+
+    EXPECT_EQ( ret, 0 );
+    ASSERT_THAT( std::vector<double>( buffer, buffer + size ), ::testing::Pointwise( ::testing::DoubleNear( 0.01 ),
+                                                                                     expected ) );
+
+    free( buffer );
+}
+
+TEST( buffer_placeholder, fill_buffer_null_pointer_test )
+{
+    RandomContext16 context16;
+    InitRandomContext16( &context16 );
+
+    RandomContext32 context32;
+    InitRandomContext32( &context32 );
+
+    RandomContext64 context64;
+    InitRandomContext64( &context64 );
+
+    RandomContext1024 context1024;
+    InitRandomContext1024( &context1024 );
+
+    double *buffer = 0;
+    int size = 10, ret = 0;
+
+    ret = fill_buffer_xs16( &context16, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs32( &context32, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs64( &context64, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs1024( &context1024, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand16( &context16, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand32( &context32, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand64( &context64, buffer, size );
+    EXPECT_EQ( ret, -1 );
+}
+
+TEST( buffer_placeholder, fill_buffer_zero_size_test )
+{
+    RandomContext16 context16;
+    InitRandomContext16( &context16 );
+
+    RandomContext32 context32;
+    InitRandomContext32( &context32 );
+
+    RandomContext64 context64;
+    InitRandomContext64( &context64 );
+
+    RandomContext1024 context1024;
+    InitRandomContext1024( &context1024 );
+
+    double *buffer = ( double * )calloc( 10, sizeof( double ) );
+    int size = 0, ret = 0;
+
+    ret = fill_buffer_xs16( &context16, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs32( &context32, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs64( &context64, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_xs1024( &context1024, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand16( &context16, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand32( &context32, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    ret = fill_buffer_rand64( &context64, buffer, size );
+    EXPECT_EQ( ret, -1 );
+
+    free( buffer );
 }

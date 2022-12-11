@@ -60,11 +60,13 @@ generate_export_header(random EXPORT_FILE_NAME include/random/${export_file_name
 set(sources
     include/random/export.h
 
+    include/random/buffer_placeholder.h
     include/random/converter.h
     include/random/xor_shift.h
     include/random/rand.h
     include/random/context.h
 
+    src/buffer_placeholder.c
     src/converter.c
     src/xor_shift.c
     src/rand.c

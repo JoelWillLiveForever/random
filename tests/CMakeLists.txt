@@ -17,7 +17,12 @@ endif()
 #----------------------------------------------------------------------------------------------------------------------
 
 include(FetchContent)
-FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz)
+#FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz)
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG        release-1.12.1
+)
 
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE) # do not override parent project's runtime settings on Windows
 set(INSTALL_GTEST OFF)
@@ -54,6 +59,9 @@ target_sources(random-tests PRIVATE ${sources})
 target_link_libraries(random-tests
     PRIVATE
         random::random
+        gmock
+        gtest 
+        gmock_main
         gtest_main)
 
 if(NOT is_top_level)
