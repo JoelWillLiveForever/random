@@ -38,8 +38,11 @@ float convert_to_float( uint32_t *value )
     FloatInteger fi;
     fi.float_value = ( float ) * value;
 
-    fi.integer_value &= 0b00001111111111111111111111111111U;
-    fi.integer_value |= 0b00110000000000000000000000000000U;
+    fi.integer_value &= 0xFFFFFFF;
+    fi.integer_value |= 0x30000000;
+
+    //    fi.integer_value &= 0b00001111111111111111111111111111U;
+    //    fi.integer_value |= 0b00110000000000000000000000000000U;
 
     return fi.float_value;
 }
@@ -84,8 +87,8 @@ float convert_to_float_xs16( RandomContext16 *context )
     FloatInteger fi;
     fi.float_value = ( float )rnd;
 
-    fi.integer_value &= 0b00001111111111111111111111111111U;
-    fi.integer_value |= 0b00110000000000000000000000000000U;
+    fi.integer_value &= 0xFFFFFFF;
+    fi.integer_value |= 0x30000000;
 
     return fi.float_value;
 }
@@ -113,8 +116,8 @@ float convert_to_float_xs32( RandomContext32 *context )
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
 
-    fi.integer_value &= 0b00001111111111111111111111111111U;
-    fi.integer_value |= 0b00110000000000000000000000000000U;
+    fi.integer_value &= 0xFFFFFFF;
+    fi.integer_value |= 0x30000000;
 
     return fi.float_value;
 }
@@ -135,9 +138,8 @@ float convert_to_float_xs1024( RandomContext1024 *context )
     FloatInteger fi;
     fi.float_value = ( float )context->context64.current_value;
 
-    // то же самое, но в двоичном формате
-    fi.integer_value &= 0b00011111111111111111111111111111U;
-    fi.integer_value |= 0b00100000000000000000000000000000U;
+    fi.integer_value &= 0x1FFFFFFF;
+    fi.integer_value |= 0x20000000;
 
     return fi.float_value;
 }
@@ -182,8 +184,8 @@ float convert_to_float_rand16( RandomContext16 *context )
     FloatInteger fi;
     fi.float_value = ( float )rnd;
 
-    fi.integer_value &= 0b00001111111111111111111111111111U;
-    fi.integer_value |= 0b00110000000000000000000000000000U;
+    fi.integer_value &= 0xFFFFFFF;
+    fi.integer_value |= 0x30000000;
 
     return fi.float_value;
 }
@@ -211,8 +213,8 @@ float convert_to_float_rand32( RandomContext32 *context )
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
 
-    fi.integer_value &= 0b00001111111111111111111111111111U;
-    fi.integer_value |= 0b00110000000000000000000000000000U;
+    fi.integer_value &= 0xFFFFFFF;
+    fi.integer_value |= 0x30000000;
 
     return fi.float_value;
 }
@@ -256,9 +258,12 @@ float convert_to_float_64( RandomContext64 *context )
     FloatInteger fi;
     fi.float_value = ( float )context->current_value;
 
+    fi.integer_value &= 0x1FFFFFFF;
+    fi.integer_value |= 0x20000000;
+
     // то же самое, но в двоичном формате
-    fi.integer_value &= 0b00011111111111111111111111111111U;
-    fi.integer_value |= 0b00100000000000000000000000000000U;
+    //    fi.integer_value &= 0b00011111111111111111111111111111U;
+    //    fi.integer_value |= 0b00100000000000000000000000000000U;
 
     return fi.float_value;
 }

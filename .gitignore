@@ -53,3 +53,5 @@ CMakeSettings.json
 
 # Ignore all .orig files (astyle)
 *.orig
+
+*.user

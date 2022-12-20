@@ -31,17 +31,19 @@ RANDOM_EXPORT int fill_buffer_rand64( RandomContext64 *context, double *buffer, 
 
 // https://stackoverflow.com/questions/479207/how-to-achieve-function-overloading-in-c
 // TODO: _Generic не работает
-//#define fill_buffer_xorshift(RandomContext, buffer, size) _Generic(RandomContext, \
-//    RandomContext16 *: fill_buffer_xs16, \
-//    RandomContext32 *: fill_buffer_xs32, \
-//    RandomContext64 *: fill_buffer_xs64, \
-//    RandomContext1024 *: fill_buffer_xs1024 \
-//)(RandomContext, buffer, size)
-//
-//#define fill_buffer_rand(RandomContext, buffer, size) _Generic(RandomContext, \
-//    RandomContext16 *: fill_buffer_rand16, \
-//    RandomContext32 *: fill_buffer_rand32, \
-//    RandomContext64 *: fill_buffer_rand64 \
-//)(RandomContext, buffer, size)
+/*
+#define fill_buffer_xorshift(RandomContext, buffer, size) _Generic(RandomContext, \
+    RandomContext16 *: fill_buffer_xs16, \
+    RandomContext32 *: fill_buffer_xs32, \
+    RandomContext64 *: fill_buffer_xs64, \
+    RandomContext1024 *: fill_buffer_xs1024 \
+)(RandomContext, buffer, size)
+
+#define fill_buffer_rand(RandomContext, buffer, size) _Generic(RandomContext, \
+    RandomContext16 *: fill_buffer_rand16, \
+    RandomContext32 *: fill_buffer_rand32, \
+    RandomContext64 *: fill_buffer_rand64 \
+)(RandomContext, buffer, size)
+*/
 
 #endif
